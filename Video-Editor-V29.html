@@ -1,0 +1,1149 @@
+<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Видеото ти да говори на друг език — субтитри, превод и глас</title>
+<meta name="description" content="Пусни клип и получи субтитри, превод и глас на друг език. Български към английски и обратно. Всичко става в браузъра ти, видеото не се качва никъде.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101014;color:#eee;font:14px system-ui}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;background:#17171d;border-bottom:1px solid #2c2c36;position:sticky;top:0;z-index:5}
+h1{font-size:17px;margin:0 12px 0 0}button,select{background:#26262f;color:#eee;border:1px solid #3a3a46;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:600}
+button.primary{background:#f5a623;color:#1a1200;border:0;font-size:15px;padding:11px 18px}
+button:disabled{opacity:.45;cursor:wait}
+main{max-width:1400px;margin:auto;padding:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+video{width:100%;height:100%;object-fit:contain}
+#cap{position:absolute;left:6%;right:6%;bottom:6%;text-align:center;pointer-events:none}
+#cap span{display:inline-block;background:rgba(0,0,0,.65);padding:4px 14px;border-radius:8px;font-size:26px;font-weight:700;line-height:1.3}
+.panel{background:#17171d;border:1px solid #2c2c36;border-radius:14px;padding:14px}
+textarea{width:100%;background:#101014;color:#eee;border:1px solid #333;border-radius:9px;padding:9px;font:14px system-ui}
+#status{color:#f5c66b;margin:10px 2px;white-space:pre-wrap}
+.tl{margin-top:14px;background:#17171d;border:1px solid #2c2c36;border-radius:14px;overflow:hidden}
+.row{display:flex}.lab{width:56px;flex:none;display:grid;place-items:center;font-weight:800;border-right:1px solid #2c2c36;background:#1e1e26}
+.lane{position:relative;flex:1;overflow-x:auto;overflow-y:hidden}
+.inner{position:relative}
+.ruler{height:26px;border-bottom:1px solid #2c2c36;position:relative;cursor:pointer}
+.tick{position:absolute;top:4px;font-size:10px;color:#999;border-left:1px solid #333;padding-left:3px;height:18px}
+.vlane{height:48px;border-bottom:1px solid #2c2c36;position:relative}
+.slane{height:64px;position:relative}
+.vclip{position:absolute;top:6px;bottom:6px;left:0;background:rgba(91,141,239,.25);border:1px solid #5b8def;border-radius:8px;padding:8px;overflow:hidden;white-space:nowrap}
+.clip{position:absolute;top:8px;height:48px;background:rgba(245,166,35,.22);border:2px solid rgba(245,166,35,.7);border-radius:9px;padding:4px 10px;overflow:hidden;cursor:grab;user-select:none}
+.clip.sel{background:#f5a623;color:#1a1200}
+.clip.tr{background:rgba(45,212,191,.18);border-color:rgba(45,212,191,.75)}
+.clip.tr.sel{background:#2dd4bf;color:#04211c}
+.clip.voice{background:rgba(167,139,250,.2);border-color:rgba(167,139,250,.8);cursor:default}
+.clip small{display:block;font-size:9px;opacity:.75}.clip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.edge{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:rgba(0,0,0,.25)}
+.edge.l{left:0}.edge.r{right:0}
+#playhead{position:absolute;top:0;bottom:0;width:2px;background:#ff4757;z-index:3;pointer-events:none}
+label{font-size:12px;color:#aaa;display:block;margin:10px 0 4px}
+input[type=number]{width:100%;background:#101014;color:#eee;border:1px solid #333;border-radius:8px;padding:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+#modeBtn{background:#0f766e;color:#fff;border:0;font-weight:700}
+#simplePanel{display:none;background:linear-gradient(160deg,#1b1b24,#14141a);border:1px solid #2c2c3a;border-radius:16px;padding:22px;margin-bottom:14px;text-align:center}
+body.simple #simplePanel{display:block}
+body.simple header>*{display:none}
+body.simple header>h1,body.simple header>#modeBtn{display:block}
+body.simple aside.panel,body.simple .tl{display:none}
+body.simple .grid{grid-template-columns:1fr}
+#simplePanel h2{margin:0 0 6px;font-size:24px}
+#simplePanel p{color:#bbb;margin:0 auto 16px;max-width:560px;line-height:1.5}
+#dropZone{border:2px dashed #3f3f52;border-radius:14px;padding:26px 16px;margin:0 auto 16px;max-width:620px;color:#ccc;cursor:pointer}
+#dropZone.over{border-color:#2dd4bf;background:rgba(45,212,191,.08)}
+.bigBtn{font-size:17px;font-weight:700;padding:14px 26px;border-radius:12px;border:0;background:#f59e0b;color:#111;cursor:pointer}
+.bigBtn:disabled{opacity:.45;cursor:wait}
+#simpleResults{display:none;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+#simpleResults button{font-size:15px;padding:12px 18px}
+#simpleDir{font-size:16px;padding:12px;border-radius:12px;margin-bottom:16px}
+</style></head><body>
+<header>
+<h1>🎬 Субтитрова писта</h1><button id="modeBtn">🔧 Целия редактор</button>
+<button class="primary" id="asrBtn">🎙 Разпознай речта</button>
+<button id="loadBtn">Видео / аудио</button>
+<select id="lang"><option value="bulgarian">Български</option><option value="english">English</option><option value="">Автоматично</option></select>
+<select id="model"><option value="onnx-community/whisper-tiny">Tiny</option><option value="onnx-community/whisper-base" selected>Base (препоръчан)</option><option value="onnx-community/whisper-small">Small (бавен)</option></select>
+<button id="trBtn" style="background:#0f766e;color:#fff;border:0">🌐 Преведи пистата</button>
+<select id="trLang"><option value="en" selected>→ English</option><option value="bg">→ Български</option><option value="de">→ Deutsch</option><option value="es">→ Español</option><option value="fr">→ Français</option><option value="it">→ Italiano</option><option value="tr">→ Türkçe</option><option value="ro">→ Română</option><option value="el">→ Ελληνικά</option><option value="ru">→ Русский</option></select>
+<select id="showTrack"><option value="s1">Показвай S1</option><option value="s2">Показвай S2 (превод)</option><option value="both">Показвай S1+S2 (двуезично)</option></select>
+<select id="voiceTrack"><option value="s1">🔊 Чети S1</option><option value="s2" selected>🔊 Чети S2 (превод)</option></select>
+<button id="speakBtn" style="background:#7c3aed;color:#fff;border:0">▶ Чети с глас</button>
+<select id="voiceSel" style="max-width:230px"><option value="">Глас: автоматичен</option></select>
+<button id="voiceTestBtn">🔈 Пробвай гласа</button>
+<select id="voicePitch"><option value="0.8">Височина: нисък</option><option value="1" selected>Височина: нормален</option><option value="1.2">Височина: висок</option></select>
+<select id="voiceRate"><option value="0.85">Скорост 0.85×</option><option value="1" selected>Скорост 1×</option><option value="1.15">Скорост 1.15×</option><option value="1.3">Скорост 1.3×</option></select>
+<label style="display:flex;gap:5px;align-items:center;color:#ccc"><input type="checkbox" id="duck" checked> Намали оригинала</label>
+<button id="addBtn">+ Субтитър</button>
+<select id="importTrack"><option value="1">Импорт в S1</option><option value="2">Импорт в S2</option></select><button id="srtInBtn">Импорт .SRT/.VTT</button>
+<select id="subFormat"><option value="srt">Суб файл: .SRT</option><option value="vtt">Суб файл: .VTT</option><option value="ass">Суб файл: .ASS (със стил)</option><option value="txt">Суб файл: .TXT (чист текст)</option></select>
+<button id="subS1Btn">⬇ Суб S1</button>
+<button id="subS2Btn">⬇ Суб S2</button>
+<button id="subBothBtn">⬇ Суб S1+S2</button>
+<button id="projSaveBtn">💾 Проект</button>
+<button id="projOpenBtn">📂 Отвори проект</button>
+<input type="file" id="projIn" accept=".json" hidden>
+<button id="mp3Btn" style="background:#b45309;color:#fff;border:0">🎵 Гласът като MP3</button>
+<button id="kalinaTestBtn">🇧🇬 Пробвай Калина</button>
+<button id="glasBgBtn">🇧🇬 Пробвай Глас БГ</button>
+<select id="neuralVoice">
+<option value="auto">Export глас: автоматичен</option>
+<option value="bg-BG-KalinaNeural">🇧🇬 Калина (жена)</option>
+<option value="bg-BG-BorislavNeural">🇧🇬 Борислав (мъж)</option>
+<option value="glasbg:жена">🇧🇬 Глас БГ жена (локален, пробно)</option>
+<option value="glasbg:жена2">🇧🇬 Глас БГ жена 2 (локален, пробно)</option>
+<option value="glasbg:жена3">🇧🇬 Глас БГ жена 3 (локален, пробно)</option>
+<option value="glasbg:мъж">🇧🇬 Глас БГ мъж (локален, пробно)</option>
+<option value="glasbg:мъж2">🇧🇬 Глас БГ мъж 2 (локален, пробно)</option>
+<option value="glasbg:мъж3">🇧🇬 Глас БГ мъж 3 (локален, пробно)</option>
+<option value="en-US-AriaNeural">🇺🇸 Aria (жена)</option>
+<option value="en-US-GuyNeural">🇺🇸 Guy (мъж)</option>
+<option value="en-GB-SoniaNeural">🇬🇧 Sonia (жена)</option>
+<option value="en-GB-RyanNeural">🇬🇧 Ryan (мъж)</option>
+<option value="de-DE-KatjaNeural">🇩🇪 Katja (жена)</option>
+<option value="de-DE-ConradNeural">🇩🇪 Conrad (мъж)</option>
+<option value="es-ES-ElviraNeural">🇪🇸 Elvira (жена)</option>
+<option value="es-ES-AlvaroNeural">🇪🇸 Álvaro (мъж)</option>
+<option value="fr-FR-DeniseNeural">🇫🇷 Denise (жена)</option>
+<option value="fr-FR-HenriNeural">🇫🇷 Henri (мъж)</option>
+<option value="it-IT-ElsaNeural">🇮🇹 Elsa (жена)</option>
+<option value="it-IT-DiegoNeural">🇮🇹 Diego (мъж)</option>
+<option value="tr-TR-EmelNeural">🇹🇷 Emel (жена)</option>
+<option value="tr-TR-AhmetNeural">🇹🇷 Ahmet (мъж)</option>
+<option value="ro-RO-AlinaNeural">🇷🇴 Alina (жена)</option>
+<option value="ro-RO-EmilNeural">🇷🇴 Emil (мъж)</option>
+<option value="el-GR-AthinaNeural">🇬🇷 Athina (жена)</option>
+<option value="el-GR-NestorasNeural">🇬🇷 Nestoras (мъж)</option>
+<option value="ru-RU-SvetlanaNeural">🇷🇺 Svetlana (жена)</option>
+<option value="ru-RU-DmitryNeural">🇷🇺 Dmitry (мъж)</option>
+</select>
+<select id="exportAudio"><option value="voice+orig" selected>Export звук: глас + оригинал</option><option value="voice">Export звук: само глас</option><option value="orig">Export звук: само оригинал</option></select>
+<button id="exportBtn">Export с вградени субтитри и глас</button>
+<input type="file" id="fileIn" accept="video/*,audio/*" hidden>
+<input type="file" id="srtIn" accept=".srt,.vtt,text/plain" hidden>
+</header>
+<main>
+<div id="simplePanel">
+<h2>Видеото ти да говори на друг език</h2>
+<p>Пусни клип, избери посока и натисни един бутон. Ще получиш субтитри, превод и глас на другия език. Всичко става на твоя компютър, видеото не се качва никъде.</p>
+<div id="dropZone">📁 <b>Пусни видеото тук</b> или кликни, за да го избереш<div id="simpleFile" style="margin-top:8px;color:#2dd4bf"></div></div>
+<select id="simpleDir">
+<option value="bg-en">🇧🇬 Български клип → 🇬🇧 английски глас и субтитри</option>
+<option value="en-bg">🇬🇧 English clip → 🇧🇬 български глас и субтитри</option>
+<option value="bg-only">🇧🇬 Само български субтитри, без превод</option>
+</select><br>
+<button class="bigBtn" id="simpleGo">✨ Направи го</button>
+<div id="simpleResults">
+<button id="simplePlay">▶ Пусни с новия глас</button>
+<button id="simpleExport">⬇ Видео с глас и субтитри</button>
+<button id="simpleMp3">⬇ Само гласът (MP3 за YouTube)</button>
+<button id="simpleSrt">⬇ Субтитри (.SRT)</button>
+</div>
+</div>
+<div id="status">1) Зареди клип с „Видео / аудио“.  2) Натисни жълтия бутон „🎙 Разпознай речта“ горе. Редовете ще влязат като клипове в пистата S1.</div>
+<div class="grid">
+<section>
+<div class="stage"><video id="vid" controls playsinline></video><div id="cap"><span id="capText" style="display:none"></span></div></div>
+<div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+<button id="playBtn">▶ Пусни</button><span id="time">0:00 / 0:00</span>
+<span style="margin-left:auto">Мащаб <input type="range" id="zoom" min="10" max="90" value="34"></span></div>
+</section>
+<aside class="panel">
+<h3 style="margin-top:0">Избран субтитров клип</h3>
+<textarea id="editText" rows="3" placeholder="Избери клип от пистата S1"></textarea>
+<div class="two"><div><label>Начало (сек)</label><input type="number" id="editStart" step="0.1" min="0"></div>
+<div><label>Край (сек)</label><input type="number" id="editEnd" step="0.1" min="0"></div></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button id="splitBtn">✂ Разрежи при плейхеда</button><button id="mergeBtn">Слей със следващия</button><button id="dupBtn">Дублирай</button><button id="delBtn">Изтрий</button><button id="undoBtn">↩ Undo</button><button id="redoBtn">↪ Redo</button></div>
+<label>Стил на субтитрите</label><select id="capStyle" style="width:100%">
+<option value="classic">Класически: бял на черен фон</option>
+<option value="yellow">Телевизионен: жълт на черен фон</option>
+<option value="social">Социален: едър бял с контур, без фон</option>
+<option value="minimal">Минимален: бял, полупрозрачен фон</option>
+<option value="top">Горе: бял на черен фон, отгоре</option></select>
+<label>Размер на субтитрите</label><input type="range" id="fontSize" min="16" max="44" value="26" style="width:100%">
+</aside></div>
+
+<div class="tl">
+<div class="row"><div class="lab"></div><div class="lane" id="lane"><div class="inner" id="inner">
+<div class="ruler" id="ruler"></div>
+<div class="vlane"><div class="vclip" id="vclip">V1 — няма зареден клип</div></div>
+<div class="slane" id="slane"></div>
+<div class="slane" id="slane2" style="border-top:1px solid #2c2c36"></div>
+<div class="slane" id="vlaneVoice" style="border-top:1px solid #2c2c36"></div>
+<div id="playhead"></div>
+</div></div></div>
+<div style="padding:8px 14px;color:#999;font-size:12px"><b style="color:#8fb4ff">V1 Видео</b> &nbsp; <b style="color:#f5a623">S1 Субтитри</b> &nbsp; <b style="color:#2dd4bf">S2 Превод</b> &nbsp; <b style="color:#a78bfa">A1 Глас</b> — влачи клипа за местене, ръбовете за разтягане. Клик върху линийката мести плейхеда.</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let file=null,subs=[],subs2=[],selId=null,selTrack=1,duration=24,px=34,pipe=null,pipeModel='';
+const vid=$('vid');
+const fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')};
+const srtFmt=t=>{t=Math.max(0,t||0);const p=(n,l=2)=>String(n).padStart(l,'0');return p(Math.floor(t/3600))+':'+p(Math.floor(t%3600/60))+':'+p(Math.floor(t%60))+','+p(Math.floor(t%1*1000),3)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function status(s){$('status').textContent=s}
+function render(){
+  const w=Math.max(duration*px,320);$('inner').style.width=w+'px';
+  $('vclip').style.width=(duration*px)+'px';
+  $('vclip').textContent='V1 — '+(file?file.name:'няма зареден клип');
+  const ruler=$('ruler');ruler.innerHTML='';
+  const step=px>=55?1:px>=26?2:5;
+  for(let t=0;t<=duration;t+=step){const d=document.createElement('div');d.className='tick';d.style.left=(t*px)+'px';d.textContent=fmt(t);ruler.appendChild(d)}
+  const drawLane=(el,list,track)=>{
+    el.innerHTML='';
+    list.forEach(s=>{
+      const c=document.createElement('div');c.className='clip'+(track===2?' tr':'')+(s.id===selId&&selTrack===track?' sel':'');
+      c.style.left=(s.start*px)+'px';c.style.width=Math.max(28,(s.end-s.start)*px)+'px';
+      c.innerHTML='<small>'+fmt(s.start)+'–'+fmt(s.end)+'</small><b></b><span class="edge l"></span><span class="edge r"></span>';
+      c.querySelector('b').textContent=s.text;
+      c.onpointerdown=e=>startDrag(e,s,track);
+      c.ondblclick=()=>{selId=s.id;selTrack=track;render();$('editText').focus();$('editText').select()};
+      el.appendChild(c);
+    });
+  };
+  drawLane($('slane'),subs,1);
+  drawLane($('slane2'),subs2,2);
+  const vl=$('vlaneVoice');vl.innerHTML='';
+  ($('voiceTrack').value==='s2'?subs2:subs).forEach(s=>{
+    const c=document.createElement('div');c.className='clip voice';
+    c.style.left=(s.start*px)+'px';c.style.width=Math.max(28,(s.end-s.start)*px)+'px';
+    c.innerHTML='<small>🔊 '+fmt(s.start)+'–'+fmt(s.end)+'</small><b></b>';
+    c.querySelector('b').textContent=s.text;
+    vl.appendChild(c);
+  });
+  const sel=(selTrack===2?subs2:subs).find(s=>s.id===selId);
+  if(sel){$('editText').value=sel.text;$('editStart').value=sel.start.toFixed(1);$('editEnd').value=sel.end.toFixed(1)}
+  tick();
+  scheduleAutosave();
+}
+function startDrag(e,s,track){
+  e.preventDefault();selId=s.id;selTrack=track;
+  const mode=e.target.classList.contains('l')?'l':e.target.classList.contains('r')?'r':'move';
+  const x0=e.clientX,orig={...s};
+  const mv=ev=>{let d=(ev.clientX-x0)/px; if(ev.shiftKey)d*=0.2;
+    const snap=v=>{const pts=[vid.currentTime||0,...(track===2?subs2:subs).filter(x=>x.id!==s.id).flatMap(x=>[x.start,x.end])];
+      const p=pts.find(p=>Math.abs(p-v)<8/px); return p===undefined?v:p};
+    if(mode==='move'){const len=orig.end-orig.start;s.start=snap(Math.min(Math.max(0,orig.start+d),Math.max(0,duration-len)));s.end=s.start+len}
+    else if(mode==='l')s.start=snap(Math.min(Math.max(0,orig.start+d),orig.end-0.4));
+    else s.end=snap(Math.max(orig.start+0.4,Math.min(duration,orig.end+d)));
+    render()};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);render();
+}
+const CAP_STYLES={
+ classic:{color:'#fff',bg:'rgba(0,0,0,.65)',outline:false,upper:false,top:false,ass:'&H00FFFFFF'},
+ yellow:{color:'#ffe600',bg:'rgba(0,0,0,.75)',outline:false,upper:false,top:false,ass:'&H0000E6FF'},
+ social:{color:'#fff',bg:'transparent',outline:true,upper:true,top:false,ass:'&H00FFFFFF'},
+ minimal:{color:'#fff',bg:'rgba(0,0,0,.35)',outline:false,upper:false,top:false,ass:'&H00FFFFFF'},
+ top:{color:'#fff',bg:'rgba(0,0,0,.65)',outline:false,upper:false,top:true,ass:'&H00FFFFFF'}};
+function capStyle(){return CAP_STYLES[$('capStyle').value]||CAP_STYLES.classic}
+function applyCapStyle(){const st=capStyle(),el=$('capText');
+ el.style.color=st.color;el.style.background=st.bg;
+ el.style.textShadow=st.outline?'2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000':'none';
+ el.style.textTransform=st.upper?'uppercase':'none';
+ $('cap').style.bottom=st.top?'auto':'6%';$('cap').style.top=st.top?'6%':'auto';}
+function tick(){
+  const t=vid.currentTime||0;
+  $('playhead').style.left=(t*px)+'px';
+  $('time').textContent=fmt(t)+' / '+fmt(duration);
+  const mode=$('showTrack').value;
+  const lines=[];
+  if(mode!=='s2'){const c=subs.find(s=>t>=s.start&&t<s.end);if(c)lines.push(c.text)}
+  if(mode!=='s1'){const c=subs2.find(s=>t>=s.start&&t<s.end);if(c&&c.text!=='…')lines.push(c.text)}
+  $('capText').style.display=lines.length?'inline-block':'none';
+  if(lines.length)$('capText').innerText=lines.join('\n');
+}
+setInterval(tick,100);
+$('ruler').onclick=e=>{const r=$('ruler').getBoundingClientRect();vid.currentTime=Math.min(duration,Math.max(0,(e.clientX-r.left)/px));tick()};
+$('zoom').oninput=e=>{px=+e.target.value;render()};
+$('fontSize').oninput=e=>$('capText').style.fontSize=e.target.value+'px';
+$('capStyle').onchange=()=>{applyCapStyle();tick()};applyCapStyle();
+$('playBtn').onclick=()=>{vid.paused?vid.play():vid.pause()};
+vid.onplay=()=>$('playBtn').textContent='⏸ Пауза';vid.onpause=()=>$('playBtn').textContent='▶ Пусни';
+$('loadBtn').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{file=e.target.files[0];if(!file)return;vid.src=URL.createObjectURL(file);
+  vid.onloadedmetadata=()=>{duration=Math.max(1,vid.duration||24);render();status('Зареден е „'+file.name+'“. Сега натисни „🎙 Разпознай речта“ горе.')}};
+$('editText').oninput=e=>{const s=(selTrack===2?subs2:subs).find(x=>x.id===selId);if(s){s.text=e.target.value;render();$('editText').focus()}};
+$('editStart').onchange=e=>{const s=(selTrack===2?subs2:subs).find(x=>x.id===selId);if(s){s.start=Math.min(Math.max(0,+e.target.value||0),s.end-0.4);render()}};
+$('editEnd').onchange=e=>{const s=(selTrack===2?subs2:subs).find(x=>x.id===selId);if(s){s.end=Math.max(s.start+0.4,Math.min(duration,+e.target.value||0));render()}};
+$('addBtn').onclick=()=>{pushHistory();const t=vid.currentTime||0;const s={id:uid(),start:t,end:Math.min(duration,t+2.5),text:'Нов субтитър'};subs.push(s);selId=s.id;render()};
+$('delBtn').onclick=()=>{pushHistory();if(selTrack===2)subs2=subs2.filter(s=>s.id!==selId);else subs=subs.filter(s=>s.id!==selId);selId=null;render()};
+$('dupBtn').onclick=()=>{pushHistory();const s=(selTrack===2?subs2:subs).find(x=>x.id===selId);if(!s)return;const len=s.end-s.start;const n={id:uid(),start:Math.min(s.end+0.2,Math.max(0,duration-len)),end:0,text:s.text};n.end=n.start+len;(selTrack===2?subs2:subs).push(n);selId=n.id;render()};
+$('splitBtn').onclick=()=>{const s=(selTrack===2?subs2:subs).find(x=>x.id===selId),t=vid.currentTime;
+  if(!s||t<=s.start+0.2||t>=s.end-0.2){status('Сложи плейхеда вътре в избрания клип, за да го разрежеш.');return}
+  const words=s.text.split(/\s+/),k=Math.max(1,Math.min(words.length-1,Math.round(words.length*(t-s.start)/(s.end-s.start))));
+  pushHistory();const n={id:uid(),start:t,end:s.end,text:words.slice(k).join(' ')||'…'};
+  s.end=t;s.text=words.slice(0,k).join(' ')||s.text;(selTrack===2?subs2:subs).push(n);selId=n.id;render()};
+let undoStack=[],redoStack=[];
+function snapshot(){return JSON.stringify({subs,subs2,selId,selTrack})}
+function pushHistory(){undoStack.push(snapshot());if(undoStack.length>60)undoStack.shift();redoStack=[]}
+function restoreSnap(j){const p=JSON.parse(j);subs=p.subs;subs2=p.subs2;selId=p.selId;selTrack=p.selTrack;render()}
+$('undoBtn').onclick=()=>{if(!undoStack.length){status('Няма какво да се върне.');return}redoStack.push(snapshot());restoreSnap(undoStack.pop());status('Undo готово.')};
+$('redoBtn').onclick=()=>{if(!redoStack.length){status('Няма какво да се повтори.');return}undoStack.push(snapshot());restoreSnap(redoStack.pop());status('Redo готово.')};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();e.shiftKey?$('redoBtn').click():$('undoBtn').click()}});
+$('mergeBtn').onclick=()=>{const list=selTrack===2?subs2:subs;
+ const sorted=[...list].sort((a,b)=>a.start-b.start);
+ const i=sorted.findIndex(x=>x.id===selId);
+ if(i<0||i>=sorted.length-1){status('Избери клип, който има следващ в същата писта, за да ги слееш.');return}
+ pushHistory();const a=sorted[i],b=sorted[i+1];
+ a.end=Math.max(a.end,b.end);a.text=(a.text+' '+b.text).trim();
+ const rest=list.filter(x=>x.id!==b.id);
+ if(selTrack===2)subs2=rest;else subs=rest;
+ selId=a.id;render();status('Слети са два реда в S'+selTrack+'.')};
+function downloadSub(track){
+  const list=[...(track===2?subs2:subs)].filter(x=>x.text&&x.text!=='…').sort((a,b)=>a.start-b.start);
+  if(!list.length){status('Пистата S'+track+' е празна, няма какво да се свали.');return false}
+  const fmt=$('subFormat').value;
+  const vttFmt=t=>srtFmt(t).replace(',','.');
+  const assFmt=t=>{const p=(n,l=2)=>String(n).padStart(l,'0');return Math.floor(t/3600)+':'+p(Math.floor(t%3600/60))+':'+p(Math.floor(t%60))+'.'+p(Math.floor(t%1*100))};
+  const st=capStyle();
+  let txt;
+  if(fmt==='vtt')txt='WEBVTT\n\n'+list.map(x=>vttFmt(x.start)+' --> '+vttFmt(x.end)+'\n'+x.text+'\n').join('\n');
+  else if(fmt==='txt')txt=list.map(x=>x.text.replace(/\n/g,' ')).join('\n')+'\n';
+  else if(fmt==='ass')txt='[Script Info]\nTitle: Subtitles\nScriptType: v4.00+\nPlayResX: 1280\nPlayResY: 720\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, Outline, Shadow, Alignment, MarginV\nStyle: Default,Arial,'+Math.round(+$('fontSize').value*1.4)+','+st.ass+',&H00000000,&H80000000,-1,2,0,'+(st.top?8:2)+',30\n\n[Events]\nFormat: Layer, Start, End, Style, Text\n'+list.map(x=>'Dialogue: 0,'+assFmt(x.start)+','+assFmt(x.end)+',Default,'+(st.upper?x.text.toUpperCase():x.text).replace(/\n/g,'\\N')).join('\n')+'\n';
+  else txt=list.map((x,i)=>(i+1)+'\n'+srtFmt(x.start)+' --> '+srtFmt(x.end)+'\n'+x.text+'\n').join('\n');
+  const base=(file?file.name.replace(/\.[^.]+$/,''):'video');
+  const lang=track===2?$('trLang').value:($('lang').value==='english'?'en':'bg');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'}));
+  a.download=base+'.'+lang+'.'+fmt;
+  a.click();
+  status('Свален суб файл за S'+track+': '+a.download+' ('+list.length+' реда)');
+  return true;
+}
+$('subS1Btn').onclick=()=>downloadSub(1);
+$('subS2Btn').onclick=()=>downloadSub(2);
+$('subBothBtn').onclick=async()=>{
+  if(downloadSub(1)){await new Promise(r=>setTimeout(r,700));downloadSub(2)}
+};
+$('srtInBtn').onclick=()=>$('srtIn').click();
+$('srtIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;parseSrt(await f.text())};
+function parseSrt(txt){
+  const blocks=txt.replace(/\r/g,'').split(/\n\n+/);const out=[];
+  const toSec=s=>{const m=s.trim().match(/(?:(\d+):)?(\d+):(\d+)[,.](\d+)/);return m?(+(m[1]||0))*3600+(+m[2])*60+(+m[3])+(+m[4])/1000:0};
+  blocks.forEach(b=>{const lines=b.split('\n').filter(Boolean);const i=lines.findIndex(l=>l.includes('-->'));
+    if(i<0)return;const[a,bb]=lines[i].split('-->');
+    const text=lines.slice(i+1).join('\n').replace(/<[^>]+>/g,'').trim();if(text)out.push({id:uid(),start:toSec(a),end:toSec(bb),text})});
+  if(out.length){pushHistory();const tr=+$('importTrack').value;
+  if(tr===2){subs2=out;selTrack=2;$('showTrack').value='s2'}else{subs=out;selTrack=1;$('showTrack').value='s1'}
+  selId=out[0].id;if(!file||duration<Math.max(...out.map(s=>s.end)))duration=Math.ceil(Math.max(...out.map(s=>s.end))+1);
+  render();status(out.length+' реда станаха клипове в пистата S'+tr+'. Сега можеш да ги поправяш, превеждаш и озвучаваш.')}
+  else status('Във файла не намерих субтитрови редове с времена. Провери дали е .SRT или .VTT.')
+}
+async function decodeMono16k(f){
+  const buf=await f.arrayBuffer();
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const audio=await ctx.decodeAudioData(buf);
+  const off=new OfflineAudioContext(1,Math.ceil(audio.duration*16000),16000);
+  const src=off.createBufferSource();src.buffer=audio;src.connect(off.destination);src.start();
+  const r=await off.startRendering();ctx.close();return r.getChannelData(0);
+}
+let asrPipe=null,asrModel='';
+async function loadAsr(model){
+  if(asrPipe&&asrModel===model)return asrPipe;
+  status('Зареждам библиотеката за разпознаване...');
+  const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2');
+  env.allowLocalModels=false;
+  let last=-1;
+  const cb=p=>{if(p.status==='progress'&&p.total){const pc=Math.round(p.loaded/p.total*100);
+    if(pc!==last){last=pc;status('Тегля '+(p.file||'модел')+': '+pc+'%')}}};
+  const attempts=[
+    {label:'WebGPU (видеокарта)',opts:{device:'webgpu',dtype:'fp32'}},
+    {label:'процесор, смесен формат',opts:{dtype:{encoder_model:'fp32',decoder_model_merged:'q8'}}},
+    {label:'процесор, fp32',opts:{dtype:'fp32'}}
+  ];
+  let lastErr=null;
+  for(const a of attempts){
+    try{
+      status('Зареждам модела: '+a.label+'...');
+      asrPipe=await pipeline('automatic-speech-recognition',model,{...a.opts,progress_callback:cb});
+      asrModel=model;status('Моделът е зареден ('+a.label+').');
+      return asrPipe;
+    }catch(err){lastErr=err;asrPipe=null;
+      status('Не стана с '+a.label+': '+String(err&&err.message||err).slice(0,200)+' — пробвам следващия...')}
+  }
+  throw lastErr;
+}
+function chunksToSubs(chunks){
+  subs=chunks.filter(c=>(c.text||'').trim()).map((c,i)=>({id:'s'+i,start:c.timestamp[0]||0,end:c.timestamp[1]??(c.timestamp[0]+3),text:c.text.trim()}));
+  selTrack=1;if(subs[0])selId=subs[0].id;
+  render();
+}
+$('asrBtn').onclick=async()=>{
+  if(!file){status('Първо зареди клип с бутона „Видео / аудио“, после натисни „Разпознай речта“.');$('fileIn').click();return}
+  $('asrBtn').disabled=true;
+  const t0=Date.now();
+  try{
+    status('Извличам аудиото от клипа...');
+    const pcm=await decodeMono16k(file);
+    const pipe=await loadAsr($('model').value);
+    const SR=16000,SEG=30*SR,total=Math.ceil(pcm.length/SEG),all=[];
+    for(let i=0;i<total;i++){
+      status('Разпознавам парче '+(i+1)+' от '+total+'... ('+Math.round((Date.now()-t0)/1000)+' сек)');
+      await new Promise(r=>setTimeout(r,60));
+      const part=pcm.slice(i*SEG,Math.min(pcm.length,(i+1)*SEG));
+      const opts={return_timestamps:true,task:'transcribe'};
+      if($('lang').value)opts.language=$('lang').value;
+      const res=await pipe(part,opts);
+      const off=i*30;
+      const chunks=(res.chunks&&res.chunks.length)?res.chunks:[{timestamp:[0,part.length/SR],text:res.text}];
+      chunks.forEach(c=>all.push({timestamp:[(c.timestamp[0]||0)+off,(c.timestamp[1]??(c.timestamp[0]+3))+off],text:c.text}));
+      chunksToSubs(all);
+    }
+    status('Готово за '+Math.round((Date.now()-t0)/1000)+' сек: '+subs.length+' реда в S1. Сега натисни зеления бутон „🌐 Преведи пистата“ за английски в S2.');
+  }catch(e){console.error(e);status('ГРЕШКА (копирай ми този текст):\n'+(e&&e.message||e))}
+  $('asrBtn').disabled=false;
+};
+async function translateText(text,from,to){
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,480))+'&langpair='+from+'|'+to;
+  const r=await fetch(url);
+  if(!r.ok)throw new Error('Преводачът върна '+r.status);
+  const j=await r.json();
+  const out=j&&j.responseData&&j.responseData.translatedText;
+  if(!out||/QUERY LENGTH LIMIT|INVALID|MYMEMORY WARNING/i.test(out))throw new Error(out||'Празен превод');
+  return out;
+}
+$('trBtn').onclick=async()=>{
+  if(!subs.length){status('Първо разпознай речта или импортирай SRT, за да има редове в S1 за превод.');return}
+  const to=$('trLang').value;
+  const from=$('lang').value==='english'?'en':'bg';
+  if(from===to){status('Изходният и целевият език са еднакви. Избери друг език за превод.');return}
+  $('trBtn').disabled=true;
+  subs2=subs.map(s=>({id:uid(),start:s.start,end:s.end,text:'…'}));
+  selTrack=2;selId=subs2[0]?.id;$('showTrack').value='s2';render();
+  let ok=0;
+  try{
+    for(let i=0;i<subs.length;i++){
+      status('Превеждам ред '+(i+1)+' от '+subs.length+'...');
+      try{subs2[i].text=await translateText(subs[i].text,from,to);ok++}
+      catch(e){subs2[i].text=subs[i].text}
+      render();
+    }
+    status('Готово: '+ok+' от '+subs.length+' реда са преведени в пистата S2 със същите времена. Сега се показва S2 върху видеото и тя ще влезе в Export и .SRT.');
+  }finally{$('trBtn').disabled=false}
+};
+$('showTrack').onchange=()=>render();
+
+let speaking=false,spokenKey='',lastT=0;
+function voiceLang(){
+  if($('voiceTrack').value==='s2'){
+    const m={en:'en-US',bg:'bg-BG',de:'de-DE',es:'es-ES',fr:'fr-FR',it:'it-IT',tr:'tr-TR',ro:'ro-RO',el:'el-GR',ru:'ru-RU'};
+    return m[$('trLang').value]||'en-US';
+  }
+  return $('lang').value==='english'?'en-US':'bg-BG';
+}
+function fillVoices(){
+  const lang=voiceLang(),sel=$('voiceSel'),cur=sel.value;
+  const voices=speechSynthesis.getVoices();
+  if(!voices.length){sel.innerHTML='<option value="">Глас: зареждат се...</option>';return}
+  const code=lang.slice(0,2).toLowerCase();
+  const match=voices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith(code));
+  const other=voices.filter(v=>!match.includes(v));
+  sel.innerHTML='<option value="">Глас: автоматичен ('+lang+')</option>';
+  const addGroup=(label,list)=>{
+    if(!list.length)return;
+    const g=document.createElement('optgroup');g.label=label+' ('+list.length+')';
+    list.forEach(v=>{const o=document.createElement('option');o.value=v.name;
+      o.textContent=v.name+' — '+v.lang+(v.default?' ★':'');g.appendChild(o)});
+    sel.appendChild(g);
+  };
+  addGroup('За този език',match);
+  addGroup('Всички останали гласове',other);
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  else if(match.length)sel.value=match[0].name;
+  if(!match.length)status('Браузърът няма глас за '+lang+', затова в менюто са всички налични гласове ('+voices.length+'). Избери някой и го пробвай с бутона „🔈 Пробвай гласа“.');
+}
+if('speechSynthesis' in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices}
+function speakCurrent(){
+  if(!speaking)return;
+  const t=vid.currentTime||0;
+  if(Math.abs(t-lastT)>1.2){speechSynthesis.cancel();spokenKey=''}
+  lastT=t;
+  if(vid.paused)return;
+  const list=$('voiceTrack').value==='s2'?subs2:subs;
+  const cur=list.find(s=>t>=s.start&&t<s.end);
+  if(!cur)return;
+  const key=$('voiceTrack').value+':'+cur.id+':'+cur.start;
+  if(key===spokenKey)return;
+  spokenKey=key;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(cur.text);
+  u.lang=voiceLang();u.rate=+$('voiceRate').value;u.pitch=+$('voicePitch').value;
+  const v=speechSynthesis.getVoices().find(x=>x.name===$('voiceSel').value);
+  if(v)u.voice=v;
+  if($('duck').checked)vid.volume=0.15;
+  u.onend=()=>{if($('duck').checked)vid.volume=1};
+  speechSynthesis.speak(u);
+}
+setInterval(speakCurrent,120);
+vid.addEventListener('pause',()=>{if(speaking)speechSynthesis.cancel();spokenKey='';vid.volume=1});
+vid.addEventListener('seeking',()=>{if(speaking)speechSynthesis.cancel();spokenKey=''});
+$('speakBtn').onclick=()=>{
+  if(!('speechSynthesis' in window)){status('Този браузър няма гласов синтез. Пробвай Chrome или Edge.');return}
+  const list=$('voiceTrack').value==='s2'?subs2:subs;
+  if(!speaking&&!list.length){status('Избраната писта е празна. Първо разпознай речта за S1 или преведи за S2.');return}
+  speaking=!speaking;spokenKey='';
+  $('speakBtn').textContent=speaking?'⏸ Спри гласа':'▶ Чети с глас';
+  if(speaking){fillVoices();status('Чета пистата '+($('voiceTrack').value==='s2'?'S2 (превод)':'S1')+' с глас. Пусни видеото от началото или от където искаш.');vid.play().catch(()=>{})}
+  else{speechSynthesis.cancel();vid.volume=1;status('Гласовото четене е спряно.')}
+};
+
+$('voiceTestBtn').onclick=()=>{
+  if(!('speechSynthesis' in window)){status('Този браузър няма гласов синтез.');return}
+  fillVoices();
+  const samples={'en-US':'Hello, this is the selected voice.','bg-BG':'Здравей, това е избраният глас.',
+    'de-DE':'Hallo, das ist die ausgewählte Stimme.','es-ES':'Hola, esta es la voz seleccionada.',
+    'fr-FR':'Bonjour, voici la voix sélectionnée.','it-IT':'Ciao, questa è la voce selezionata.',
+    'tr-TR':'Merhaba, bu seçilen ses.','ro-RO':'Salut, aceasta este vocea selectată.',
+    'el-GR':'Γεια σου, αυτή είναι η επιλεγμένη φωνή.','ru-RU':'Привет, это выбранный голос.'};
+  const list=$('voiceTrack').value==='s2'?subs2:subs;
+  const text=(list.find(x=>x.text&&x.text!=='…')||{}).text||samples[voiceLang()]||samples['en-US'];
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=voiceLang();u.rate=+$('voiceRate').value;u.pitch=+$('voicePitch').value;
+  const v=speechSynthesis.getVoices().find(x=>x.name===$('voiceSel').value);
+  if(v)u.voice=v;
+  status('Пробвам гласа: '+(v?v.name+' ('+v.lang+')':'автоматичен')+' — „'+text+'“');
+  speechSynthesis.speak(u);
+};
+$('voiceSel').onchange=()=>{const v=speechSynthesis.getVoices().find(x=>x.name===$('voiceSel').value);
+  if(v)status('Избран глас: '+v.name+' ('+v.lang+'). Натисни „🔈 Пробвай гласа“, за да го чуеш.')};
+$('voiceTrack').onchange=()=>{spokenKey='';speechSynthesis.cancel();fillVoices();render();
+  status('За гласово четене е избрана пистата '+($('voiceTrack').value==='s2'?'S2 (превод)':'S1')+'. Клиповете ѝ се виждат в лилавата писта A1 Глас.')};
+
+let ttsPipe=null,ttsModel='',voiceCache={};
+
+async function onlineTtsClip(text,lang){
+  const q=encodeURIComponent(text.slice(0,180));
+  const target='https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+lang+'&q='+q;
+  const urls=[target,
+    'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(target),
+    'https://corsproxy.io/?url='+encodeURIComponent(target),
+    'https://api.allorigins.win/raw?url='+encodeURIComponent(target),
+    'https://proxy.corsfix.com/?'+target,
+    'https://api.cors.lol/?url='+encodeURIComponent(target)];
+  let lastErr=null;
+  for(const u of urls){
+    try{
+      const r=await fetch(u);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const buf=await r.arrayBuffer();
+      if(buf.byteLength<1000)throw new Error('празен отговор');
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const audio=await ctx.decodeAudioData(buf);
+      const pcm=audio.getChannelData(0).slice();
+      const sr=audio.sampleRate;ctx.close();
+      return {audio:pcm,sr};
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||new Error('онлайн гласът не отговори');
+}
+
+
+function bgNumber(n){
+  const u=['нула','едно','две','три','четири','пет','шест','седем','осем','девет','десет','единадесет','дванадесет','тринадесет','четиринадесет','петнадесет','шестнадесет','седемнадесет','осемнадесет','деветнадесет'];
+  const t=['','','двадесет','тридесет','четиридесет','петдесет','шестдесет','седемдесет','осемдесет','деветдесет'];
+  const h=['','сто','двеста','триста','четиристотин','петстотин','шестстотин','седемстотин','осемстотин','деветстотин'];
+  n=Math.round(n);
+  if(n<20)return u[n];
+  if(n<100)return t[Math.floor(n/10)]+(n%10?' и '+u[n%10]:'');
+  if(n<1000){const r=n%100;return h[Math.floor(n/100)]+(r?(r<20||r%10===0?' и ':' ')+bgNumber(r):'')}
+  if(n<1000000){const th=Math.floor(n/1000),r=n%1000;
+    const thw=th===1?'хиляда':bgNumber(th).replace(/едно$/,'една')+' хиляди';
+    return thw+(r?' '+(r<100?'и ':'')+bgNumber(r):'')}
+  return String(n);
+}
+function normalizeForVoice(text,lang){
+  let x=String(text||'').replace(/[*_`#>|]/g,' ').replace(/\s+/g,' ').trim();
+  if(lang!=='bg')return x;
+  const terms={Blender:'Блендър',YouTube:'Ютюб',Windows:'Уиндоус',Chrome:'Хром',GitHub:'Гитхъб',Google:'Гугъл',Microsoft:'Майкрософт',MP3:'ем пе три',SRT:'ес ер те',HTML:'ейч ти ем ел',Export:'експорт',Import:'импорт',Settings:'настройки',online:'онлайн'};
+  Object.keys(terms).forEach(k=>{x=x.replace(new RegExp('\\b'+k+'\\b','gi'),terms[k])});
+  x=x.replace(/(\d+)[.,](\d+)/g,(m,a,b)=>bgNumber(+a)+' цяло и '+bgNumber(+b));
+  x=x.replace(/(\d+)\s*%/g,(m,a)=>bgNumber(+a)+' процента');
+  x=x.replace(/\bMB\b/g,'мегабайта').replace(/\bGB\b/g,'гигабайта').replace(/\bKB\b/g,'килобайта');
+  x=x.replace(/напр\./g,'например').replace(/т\.е\./g,'тоест').replace(/и т\.н\./g,'и така нататък').replace(/(\d)\s*мин\./g,'$1 минути').replace(/(\d)\s*сек\./g,'$1 секунди');
+  x=x.replace(/\d+/g,m=>bgNumber(+m));
+  x=x.replace(/\s+([,.!?;:])/g,'$1');
+  if(x&&!/[.!?…]$/.test(x))x+='.';
+  return x;
+}
+function cleanClip(audio,sr){
+  let a=0,b=audio.length;
+  while(a<b&&Math.abs(audio[a])<0.01)a++;
+  while(b>a&&Math.abs(audio[b-1])<0.01)b--;
+  a=Math.max(0,a-Math.round(sr*0.03));b=Math.min(audio.length,b+Math.round(sr*0.05));
+  const out=audio.slice(a,b);
+  let peak=0;for(let i=0;i<out.length;i++)peak=Math.max(peak,Math.abs(out[i]));
+  if(peak>0.01){const g=Math.min(2.2,0.89/peak);for(let i=0;i<out.length;i++)out[i]*=g}
+  return out;
+}
+async function edgeTtsClip(text,voice,rateScale){
+  const token='6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+  let ticks=Math.floor(Date.now()/1000)*10000000+116444736000000000;
+  ticks-=ticks%3000000000;
+  const hashBuf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(ticks)+token));
+  const gec=[...new Uint8Array(hashBuf)].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  const url='wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken='+token+'&Sec-MS-GEC='+gec+'&Sec-MS-GEC-Version=1-130.0.2849.68';
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const lang=voice.slice(0,5);
+  const ratePct=Math.round(((+$('voiceRate').value)*(rateScale||1)-1)*100);
+  const pitchHz=Math.round((+$('voicePitch').value-1)*50);
+  return await new Promise((resolve,reject)=>{
+    const ws=new WebSocket(url);ws.binaryType='arraybuffer';
+    const chunks=[];let done=false;
+    const timer=setTimeout(()=>{if(!done){done=true;try{ws.close()}catch(e){}reject(new Error('гласовият сървър не отговори навреме'))}},30000);
+    ws.onopen=()=>{
+      const ts=new Date().toISOString();
+      ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":false,"wordBoundaryEnabled":false},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+      const ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='"+lang+"'><voice name='"+voice+"'><prosody pitch='"+(pitchHz>=0?'+':'')+pitchHz+"Hz' rate='"+(ratePct>=0?'+':'')+ratePct+"%'>"+esc(normalizeForVoice(text,lang.slice(0,2)))+"</prosody></voice></speak>";
+      ws.send('X-RequestId:'+(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)).replace(/-/g,'')+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n'+ssml);
+    };
+    ws.onmessage=ev=>{
+      if(typeof ev.data==='string'){
+        if(ev.data.includes('Path:turn.end')&&!done){
+          done=true;clearTimeout(timer);try{ws.close()}catch(e){}
+          if(!chunks.length){reject(new Error('гласовият сървър върна празно аудио'));return}
+          const blob=new Blob(chunks,{type:'audio/mpeg'});
+          blob.arrayBuffer().then(async buf=>{
+            const ctx=new (window.AudioContext||window.webkitAudioContext)();
+            const audio=await ctx.decodeAudioData(buf);
+            const out={audio:cleanClip(audio.getChannelData(0).slice(),audio.sampleRate),sr:audio.sampleRate};
+            ctx.close();resolve(out);
+          }).catch(reject);
+        }
+      }else{
+        const view=new DataView(ev.data);
+        const headerLen=view.getUint16(0);
+        chunks.push(ev.data.slice(2+headerLen));
+      }
+    };
+    ws.onerror=()=>{if(!done){done=true;clearTimeout(timer);reject(new Error('няма връзка с гласовия сървър'))}};
+  });
+}
+function exportVoiceName(){
+  const sel=$('neuralVoice').value;
+  if(sel!=='auto')return sel;
+  const m={bg:'bg-BG-KalinaNeural',en:'en-US-AriaNeural',de:'de-DE-KatjaNeural',es:'es-ES-ElviraNeural',fr:'fr-FR-DeniseNeural',it:'it-IT-ElsaNeural',tr:'tr-TR-EmelNeural',ro:'ro-RO-AlinaNeural',el:'el-GR-AthinaNeural',ru:'ru-RU-SvetlanaNeural'};
+  return m[voiceLang().slice(0,2)]||m.en;
+}
+
+let piperBg=null;
+async function piperBgClips(list){
+  if(!piperBg){
+    status('Зареждам локалния български глас „Димитър“ (първия път тегли около 80 MB)...');
+    const base='https://huggingface.co/rhasspy/piper-voices/resolve/main/bg/bg_BG/dimitar/medium/bg_BG-dimitar-medium';
+    const cfg=await (await fetch(base+'.onnx.json')).json();
+    const ort=await import('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/+esm');
+    ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+    ort.env.wasm.numThreads=1;
+    await new Promise((res,rej)=>{
+      const sc=document.createElement('script');
+      sc.src='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize.js';
+      sc.onload=res;sc.onerror=()=>rej(new Error('фонемайзерът не се зареди'));
+      document.head.appendChild(sc);
+    });
+    let ids=null;
+    const mod=await createPiperPhonemize({
+      print:d=>{try{ids=JSON.parse(d).phoneme_ids}catch(e){}},
+      printErr:d=>console.warn('piper',d),
+      locateFile:f=>'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/'+f
+    });
+    status('Тегля модела на гласа „Димитър“...');
+    const modelBuf=await (await fetch(base+'.onnx')).arrayBuffer();
+    const session=await ort.InferenceSession.create(modelBuf,{executionProviders:['wasm']});
+    piperBg={cfg,ort,mod,session,getIds:()=>ids,setIds:v=>ids=v};
+  }
+  const {cfg,ort,mod,session}=piperBg;
+  const valid=new Set(Object.values(cfg.phoneme_id_map).flat());
+  const clips=[];
+  for(let i=0;i<list.length;i++){
+    status('Генерирам български глас „Димитър“ за ред '+(i+1)+' от '+list.length+'...');
+    await new Promise(r=>setTimeout(r,30));
+    piperBg.setIds(null);
+    mod.callMain(['-l',cfg.espeak.voice,'--input',JSON.stringify([{text:list[i].text.trim()}]),'--espeak_data','/espeak-ng-data']);
+    let ids=(piperBg.getIds()||[]).filter(n=>valid.has(n));
+    if(!ids.length)throw new Error('ред '+(i+1)+' не се разчете на фонеми');
+    const feeds={
+      input:new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]),
+      input_lengths:new ort.Tensor('int64',BigInt64Array.from([BigInt(ids.length)]),[1]),
+      scales:new ort.Tensor('float32',Float32Array.from([
+        cfg.inference.noise_scale,
+        cfg.inference.length_scale/(+$('voiceRate').value||1),
+        cfg.inference.noise_w]),[3])
+    };
+    if(cfg.num_speakers>1)feeds.sid=new ort.Tensor('int64',BigInt64Array.from([0n]),[1]);
+    const out=await session.run(feeds);
+    const audio=Object.values(out)[0].data;
+    clips.push({start:list[i].start,end:list[i].end,audio:Float32Array.from(audio),sr:cfg.audio.sample_rate});
+  }
+  return clips;
+}
+
+
+
+
+
+
+let glasBgWorker=null,glasBgReady=null,glasBgSeq=0;
+const glasBgPending=new Map();
+function glasBgTransform(src,path,base){
+  const exports=[];
+  src=src.replace(/import\s*\*\s*as\s+(\w+)\s+from\s*["']([^"']+)["'];?/g,(m,ns,p)=>{
+    if(p.includes('ort'))return 'const '+ns+'=await import("https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.mjs");';
+    const key=new URL(p,base+'/'+path).pathname.split('/resolve/main/')[1];
+    return 'const '+ns+'=__mods["'+key+'"];';
+  });
+  src=src.replace(/import\s*\{([^}]+)\}\s*from\s*["']([^"']+)["'];?/g,(m,names,p)=>{
+    const key=new URL(p,base+'/'+path).pathname.split('/resolve/main/')[1];
+    const parts=names.split(',').map(x=>x.trim()).filter(Boolean).map(x=>{
+      const mm=x.match(/(\w+)\s+as\s+(\w+)/);return mm?mm[1]+':'+mm[2]:x;
+    });
+    return 'const {'+parts.join(',')+'}=__mods["'+key+'"];';
+  });
+  src=src.replace(/import\s+(\w+)\s+from\s*["']([^"']+)["'];?/g,(m,def,p)=>{
+    const key=new URL(p,base+'/'+path).pathname.split('/resolve/main/')[1];
+    return 'const '+def+'=__mods["'+key+'"].default;';
+  });
+  src=src.replace(/export\s+(async\s+function|function|class|const|let|var)\s+(\w+)/g,(m,kind,name)=>{exports.push(name);return kind+' '+name});
+  src=src.replace(/export\s*\{([^}]+)\};?/g,(m,names)=>{
+    names.split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>{
+      const mm=x.match(/(\w+)\s+as\s+(\w+)/);exports.push(mm?mm[2]+':'+mm[1]:x);
+    });
+    return '';
+  });
+  src=src.replace(/export\s+default\s+/g,'const __defaultExport=');
+  if(src.includes('__defaultExport'))exports.push('default:__defaultExport');
+  src=src.replace(/import\(\s*["'](\.[^"']+)["']\s*\)/g,(m,p)=>'import("'+new URL(p,base+'/'+path).href+'")');
+  src=src.replace(/(["'])(\.\.\/models\/|\.\.\/stress\/|\.\/models\/|\.\.\/vendor\/)/g,(m,q,p)=>q+new URL(p,base+'/'+path).href);
+  return {src:src,exports:exports};
+}
+async function glasBgInit(){
+  if(glasBgReady)return glasBgReady;
+  glasBgReady=(async()=>{
+    const base='https://huggingface.co/spaces/monydochev/bgmtts3-demo/resolve/main';
+    const order=['js/g2p/lexicon.js','js/g2p/g2p_bg.js','js/g2p/normalize.js','js/g2p/text.js','js/stress.js'];
+    let bundle='const __mods={};\n';
+    for(const p of order){
+      status('Глас БГ: свалям '+p+'...');
+      const r=await fetch(base+'/'+p);
+      if(!r.ok)throw new Error(p+' върна '+r.status);
+      const t=glasBgTransform(await r.text(),p,base);
+      bundle+='__mods["'+p+'"]=await (async()=>{\n'+t.src+'\nreturn {'+t.exports.join(',')+'};\n})();\n';
+    }
+    status('Глас БГ: свалям js/worker.js...');
+    const wr=await fetch(base+'/js/worker.js');
+    if(!wr.ok)throw new Error('worker.js върна '+wr.status);
+    const wt=glasBgTransform(await wr.text(),'js/worker.js',base);
+    bundle+=wt.src;
+    glasBgWorker=new Worker(URL.createObjectURL(new Blob([bundle],{type:'text/javascript'})),{type:'module'});
+    glasBgWorker.onmessage=e=>{
+      const m=e.data||{};
+      if(m.type==='status')status('Глас БГ: '+m.msg);
+      else if(m.type==='ready')status('Глас БГ: готов! '+JSON.stringify(m).slice(0,300));
+      else if(m.type==='error')status('Глас БГ грешка ('+(m.where||'')+'): '+(m.msg||''));
+      const p=glasBgPending.get(m.id);if(p)p(m);
+      if((m.type==='ready'||m.type==='error')&&glasBgPending.get('ready'))glasBgPending.get('ready')(m);
+    };
+    glasBgWorker.onerror=e=>status('Глас БГ worker грешка: '+(e.message||JSON.stringify(e)));
+    const readyP=new Promise(res=>glasBgPending.set('ready',res));
+    glasBgWorker.postMessage({type:'init',model:'bgmtts3q',tts:'bgmtts3q',threads:1});
+    const ready=await Promise.race([readyP,new Promise(res=>setTimeout(()=>res({type:'timeout'}),180000))]);
+    if(ready.type==='error')throw new Error(ready.msg||'init грешка');
+    if(ready.type==='timeout')throw new Error('моделът не отговори за 180 секунди');
+    return ready;
+  })();
+  return glasBgReady;
+}
+async function glasBgSynth(text,voice,speed){
+  await glasBgInit();
+  const id=++glasBgSeq;
+  const pieces=[];let sr=24000;
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('синтезът не отговори за 180 секунди')),180000);
+    glasBgPending.set(id,m=>{
+      if(m.type==='chunk'){if(m.wav)pieces.push(m.wav);if(m.sr)sr=m.sr}
+      else if(m.type==='done'){clearTimeout(timer);glasBgPending.delete(id);resolve(m)}
+      else if(m.type==='error'){clearTimeout(timer);glasBgPending.delete(id);reject(new Error(m.msg||'грешка'))}
+    });
+    glasBgWorker.postMessage({type:'synth',id:id,text:text,speed:speed||1,useStress:true,noLex:1,voice:voice});
+  });
+  let len=0;pieces.forEach(p=>len+=p.length);
+  const audio=new Float32Array(len);let off=0;
+  pieces.forEach(p=>{audio.set(p,off);off+=p.length});
+  if(!len)throw new Error('worker-ът не върна звук');
+  return {audio:cleanClip(audio,sr),sr:sr};
+}
+async function glasBgProbe(){
+  const sel=$('neuralVoice').value;
+  const voice=sel.startsWith('glasbg:')?sel.slice(7):'жена2';
+  const text=(subs.find(x=>x.text&&x.text!=='…')||{}).text||'Здравейте! Аз съм глас от проекта Глас БГ и чета български.';
+  status('Глас БГ: пробвам глас „'+voice+'“ с ред: '+text);
+  const c=await glasBgSynth(text,voice,1);
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=ctx.createBuffer(1,c.audio.length,c.sr);buf.copyToChannel(c.audio,0);
+  const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start();
+  status('Глас БГ: свири! Около '+(c.audio.length/c.sr).toFixed(1)+' секунди на '+c.sr+' Hz.');
+}
+async function generateVoiceClips(list){
+  const voice=exportVoiceName();
+  try{
+    status('Генерирам глас '+voice+' за '+list.length+' реда...');
+    const clipsE=[];
+    for(let i=0;i<list.length;i++){
+      status('Генерирам глас ('+voice+') за ред '+(i+1)+' от '+list.length+'...');
+      const slot=Math.max(0.8,list[i].end-list[i].start);
+      const est=list[i].text.length/14.5;
+      const rateScale=Math.min(1.35,Math.max(0.92,est/slot));
+      const c=await edgeTtsClip(list[i].text,voice,rateScale);
+      clipsE.push({start:list[i].start,end:list[i].end,audio:c.audio,sr:c.sr});
+    }
+    return clipsE;
+  }catch(e){
+    console.warn('Edge TTS',e);
+    if(voiceLang().slice(0,2)==='bg'){
+      status('Сървърът отказа. Минавам на локален български глас „Димитър“...');
+      return await piperBgClips(list);
+    }
+    status('Гласовият сървър отказа ('+(e.message||e)+'). Минавам на локален глас на компютъра...');
+  }
+  const lang0=voiceLang().slice(0,2);
+  if(lang0==='bg'){
+    status('Зареждам българския глас Piper „Димитър“ (първия път тегли около 63 MB)...');
+    const tts=await import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm');
+    try{
+      const vs=await tts.voices();
+      const keys=Array.isArray(vs)?vs.map(v=>v.key||v.id||v):Object.keys(vs||{});
+      status('Библиотеката предлага '+keys.length+' гласа. Български: '+(keys.filter(k=>String(k).startsWith('bg')).join(', ')||'няма в списъка'));
+      await new Promise(r=>setTimeout(r,800));
+    }catch(e){console.warn('voices',e)}
+    try{
+      await tts.download('bg_BG-dimitar-medium',p=>{
+        if(p.total)status('Тегля българския глас: '+Math.round(p.loaded*100/p.total)+'%')});
+    }catch(e){console.warn('download',e)}
+    const clips=[];
+    for(let i=0;i<list.length;i++){
+      status('Генерирам български глас за ред '+(i+1)+' от '+list.length+'...');
+      await new Promise(r=>setTimeout(r,30));
+      const wav=await tts.predict({text:list[i].text,voiceId:'bg_BG-dimitar-medium'});
+      const buf=await wav.arrayBuffer();
+      const ctx=new (window.AudioContext||window.webkitAudioContext)();
+      const audio=await ctx.decodeAudioData(buf);
+      clips.push({start:list[i].start,end:list[i].end,audio:audio.getChannelData(0).slice(),sr:audio.sampleRate});
+      ctx.close();
+    }
+    return clips;
+  }
+  const lang=voiceLang().slice(0,2);
+  const models={en:'Xenova/mms-tts-eng',bg:'Xenova/mms-tts-bul',de:'Xenova/mms-tts-deu',es:'Xenova/mms-tts-spa',fr:'Xenova/mms-tts-fra',it:'Xenova/mms-tts-ita',tr:'Xenova/mms-tts-tur',ro:'Xenova/mms-tts-ron',el:'Xenova/mms-tts-ell',ru:'Xenova/mms-tts-rus'};
+  const model=models[lang]||models.en;
+  const key=model+'|'+list.map(x=>x.text).join('¶');
+  if(voiceCache[key])return voiceCache[key];
+  if(!ttsPipe||ttsModel!==model){
+    status('Зареждам гласовия модел за Export ('+lang+'), първия път се тегли...');
+    const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2');
+    env.allowLocalModels=false;
+    let last=-1;
+    ttsPipe=await pipeline('text-to-speech',model,{dtype:'q8',progress_callback:p=>{
+      if(p.status==='progress'&&p.total){const pc=Math.round(p.loaded/p.total*100);
+        if(pc!==last){last=pc;status('Тегля гласовия модел: '+pc+'%')}}}});
+    ttsModel=model;
+  }
+  const clips=[];
+  for(let i=0;i<list.length;i++){
+    status('Генерирам глас за ред '+(i+1)+' от '+list.length+'...');
+    await new Promise(r=>setTimeout(r,30));
+    const out=await ttsPipe(list[i].text);
+    clips.push({start:list[i].start,end:list[i].end,audio:out.audio,sr:out.sampling_rate});
+  }
+  voiceCache[key]=clips;
+  return clips;
+}
+
+// --- Проект: автосейв + файл ---
+let autosaveTimer=null;
+function projectData(){return {app:'video-editor',version:17,fileName:file?file.name:'',duration,
+  subs,subs2,selTrack,
+  settings:{lang:$('lang').value,model:$('model').value,trLang:$('trLang').value,showTrack:$('showTrack').value,
+    voiceTrack:$('voiceTrack').value,neuralVoice:$('neuralVoice').value,exportAudio:$('exportAudio').value,
+    voiceRate:$('voiceRate').value,voicePitch:$('voicePitch').value,fontSize:$('fontSize').value,capStyle:$('capStyle').value,duck:$('duck').checked}}}
+function applyProject(p){
+  if(!p||!Array.isArray(p.subs))throw new Error('това не е проект на редактора');
+  subs=p.subs;subs2=p.subs2||[];selTrack=p.selTrack||1;
+  if(p.duration)duration=Math.max(duration,p.duration);
+  const st=p.settings||{};
+  ['lang','model','trLang','showTrack','voiceTrack','neuralVoice','exportAudio','voiceRate','voicePitch','fontSize','capStyle']
+    .forEach(k=>{if(st[k]!==undefined&&$(k))$(k).value=st[k]});
+  if(st.duck!==undefined)$('duck').checked=st.duck;applyCapStyle();
+  selId=(subs[0]||{}).id||null;render();
+}
+function scheduleAutosave(){
+  if(!subs.length&&!subs2.length)return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(()=>{try{localStorage.setItem('videoEditorProject',JSON.stringify(projectData()))}catch(e){}},600);
+}
+try{
+  const saved=localStorage.getItem('videoEditorProject');
+  if(saved){const p=JSON.parse(saved);
+    if(p.subs&&p.subs.length){applyProject(p);
+      setTimeout(()=>status('Възстанових запазения проект: '+subs.length+' реда в S1, '+subs2.length+' в S2'+(p.fileName?'. Зареди пак клипа „'+p.fileName+'“, за да продължиш.':'.')),300);}}
+}catch(e){console.warn(e)}
+$('projSaveBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='video-proekt.json';a.click();
+  status('Проектът е свален като video-proekt.json. Видеото не е вътре, само субтитрите и настройките.');
+};
+$('projOpenBtn').onclick=()=>$('projIn').click();
+$('projIn').onchange=async()=>{
+  const f=$('projIn').files[0];if(!f)return;
+  try{applyProject(JSON.parse(await f.text()));
+    status('Проектът е отворен: '+subs.length+' реда в S1, '+subs2.length+' в S2. Зареди и клипа, ако още не е зареден.')}
+  catch(e){status('Проектът не се отвори: '+(e.message||e))}
+};
+// --- Клавиши за избрания ред ---
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const list=selTrack===2?subs2:subs;const s=list.find(x=>x.id===selId);if(!s)return;
+  const step=e.shiftKey?0.5:0.1;let used=true;
+  if(e.key==='ArrowLeft'){s.start=Math.max(0,s.start-step);s.end-=step;if(s.end<s.start+0.4)s.end=s.start+0.4}
+  else if(e.key==='ArrowRight'){s.start+=step;s.end+=step}
+  else if(e.key==='[')s.end=Math.max(s.start+0.4,s.end-step);
+  else if(e.key===']')s.end+=step;
+  else used=false;
+  if(used){e.preventDefault();render()}
+});
+// --- Проба на Калина / Борислав от сървъра ---
+$('glasBgBtn').onclick=async()=>{$('glasBgBtn').disabled=true;try{await glasBgProbe()}catch(e){status('Глас БГ проверка: грешка '+(e.message||e))}$('glasBgBtn').disabled=false};
+$('kalinaTestBtn').onclick=async()=>{
+  $('kalinaTestBtn').disabled=true;
+  const voice=$('neuralVoice').value.startsWith('bg')?$('neuralVoice').value:'bg-BG-KalinaNeural';
+  const text=(subs.find(x=>x.text&&x.text!=='…')||{}).text||'Здравей, аз съм Калина и чета български.';
+  status('Пробвам '+voice+' от сървъра на Microsoft...');
+  try{
+    const c=await edgeTtsClip(text,voice);
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const buf=ctx.createBuffer(1,c.audio.length,c.sr);buf.copyToChannel(c.audio,0);
+    const src=ctx.createBufferSource();src.buffer=buf;src.connect(ctx.destination);src.start();
+    status('Сървърът отговори! Това е '+voice+'. Значи и Export-ът ще ползва този глас, не Димитър.');
+  }catch(e){
+    status('Сървърът пак отказа ('+(e.message||e)+'). От локален файл връзката се блокира, затова Export-ът ползва Димитър. Калина ще тръгне, ако редакторът се отваря от интернет адрес.');
+  }
+  $('kalinaTestBtn').disabled=false;
+};
+// --- Гласът като MP3 ---
+$('mp3Btn').onclick=async()=>{
+  const list=$('voiceTrack').value==='s2'?subs2:subs;
+  if(!list.length){status('Избраната писта за прочит е празна.');return}
+  $('mp3Btn').disabled=true;
+  try{
+    const clips=await generateVoiceClips(list);
+    status('Смесвам гласа в един файл...');
+    const SR=44100,total=Math.ceil((duration+1)*SR),mix=new Float32Array(total);
+    clips.forEach(c=>{
+      const slot=Math.max(0.6,c.end-c.start);
+      const rate=Math.min(1.18,Math.max(0.92,(c.audio.length/c.sr)/slot));
+      const outLen=Math.floor(c.audio.length/c.sr/rate*SR);
+      const off=Math.floor(c.start*SR);
+      for(let i=0;i<outLen&&off+i<total;i++){
+        const pos=i/outLen*c.audio.length,j=Math.floor(pos),f=pos-j;
+        mix[off+i]+=(c.audio[j]*(1-f)+(c.audio[Math.min(j+1,c.audio.length-1)]||0)*f)*0.95;
+      }
+    });
+    let blob=null,ext='mp3';
+    try{
+      if(!window.lamejs)await new Promise((res,rej)=>{
+        const sc=document.createElement('script');
+        sc.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+        sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
+      const enc=new lamejs.Mp3Encoder(1,SR,128),parts=[];
+      for(let i=0;i<mix.length;i+=1152){
+        const chunk=new Int16Array(Math.min(1152,mix.length-i));
+        for(let j=0;j<chunk.length;j++)chunk[j]=Math.max(-32768,Math.min(32767,mix[i+j]*32767));
+        const d=enc.encodeBuffer(chunk);if(d.length)parts.push(new Uint8Array(d));
+      }
+      const end=enc.flush();if(end.length)parts.push(new Uint8Array(end));
+      blob=new Blob(parts,{type:'audio/mpeg'});
+    }catch(e){
+      console.warn('lame',e);ext='wav';
+      const buf=new ArrayBuffer(44+mix.length*2),v=new DataView(buf);
+      const wstr=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+      wstr(0,'RIFF');v.setUint32(4,36+mix.length*2,true);wstr(8,'WAVEfmt ');
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+      wstr(36,'data');v.setUint32(40,mix.length*2,true);
+      mix.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-32768,Math.min(32767,x*32767)),true));
+      blob=new Blob([buf],{type:'audio/wav'});
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='glas-'+($('voiceTrack').value)+'.'+ext;
+    a.textContent='⬇ Свали гласа ('+ext.toUpperCase()+', '+(blob.size/1048576).toFixed(1)+' MB)';
+    a.style.cssText='color:#2dd4bf;font-weight:700;font-size:16px';
+    const st=$('status');st.textContent='Готово! Ако свалянето не тръгна само, кликни тук: ';
+    st.appendChild(a);a.click();
+  }catch(e){console.error(e);status('MP3 не се направи: '+(e.message||e))}
+  $('mp3Btn').disabled=false;
+};
+$('exportBtn').onclick=async()=>{
+  if(!file){status('Първо зареди клип.');return}
+  $('exportBtn').disabled=true;
+  speaking=false;try{speechSynthesis.cancel()}catch(e){}
+  $('speakBtn').textContent='▶ Чети с глас';
+  const voiceList=$('voiceTrack').value==='s2'?subs2:subs;
+  const audioMode=$('exportAudio').value;
+  let voiceClips=[];
+  if(audioMode!=='orig'){
+    if(!voiceList.length){status('Избраната писта за прочит е празна.');$('exportBtn').disabled=false;return}
+    try{voiceClips=await generateVoiceClips(voiceList)}
+    catch(e){console.error(e);status('Гласът за Export не се генерира: '+(e.message||e));$('exportBtn').disabled=false;return}
+  }
+  try{
+    const W=vid.videoWidth?Math.min(1280,vid.videoWidth):1280;
+    const H=vid.videoWidth?Math.round(W*vid.videoHeight/vid.videoWidth):720;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const g=cv.getContext('2d');
+    const stream=cv.captureStream(30);
+    const actx=new (window.AudioContext||window.webkitAudioContext)();
+    await actx.resume();
+    const dest=actx.createMediaStreamDestination();
+    dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    if(audioMode!=='voice'&&vid.captureStream){
+      const vs=vid.captureStream();
+      if(vs.getAudioTracks().length){
+        const src=actx.createMediaStreamSource(new MediaStream(vs.getAudioTracks()));
+        const g0=actx.createGain();g0.gain.value=$('duck').checked&&voiceClips.length?0.22:0.9;
+        src.connect(g0);g0.connect(dest);
+      }
+    }
+    const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']
+      .find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||'';
+    if(!window.MediaRecorder)throw new Error('браузърът няма MediaRecorder');
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6000000}:undefined);
+    const chunks=[];
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);
+    vid.pause();
+    await new Promise(r=>{
+      if(vid.currentTime<0.05){r();return}
+      const to=setTimeout(r,3000);
+      vid.addEventListener('seeked',()=>{clearTimeout(to);r()},{once:true});
+      vid.currentTime=0;
+    });
+    const draw=()=>{
+      g.drawImage(vid,0,0,W,H);
+      const t=vid.currentTime,mode=$('showTrack').value,parts=[];
+      if(mode!=='s2'){const c=subs.find(x=>t>=x.start&&t<x.end);if(c)parts.push(c.text)}
+      if(mode!=='s1'){const c=subs2.find(x=>t>=x.start&&t<x.end);if(c&&c.text!=='…')parts.push(c.text)}
+      const cur=parts.length?{text:parts.join('\n')}:null;
+      if(cur&&cur.text){
+        const fs=Math.round(H*0.045*(+$('fontSize').value/26));
+        g.font='700 '+fs+'px Arial';g.textAlign='center';
+        const stl=capStyle();const shown=stl.upper?cur.text.toUpperCase():cur.text;const words=shown.split(/\s+/);const lines=[];let line='';
+        words.forEach(w=>{if(g.measureText(line+' '+w).width>W*0.9&&line){lines.push(line);line=w}else line=line?line+' '+w:w});
+        if(line)lines.push(line);
+        const lh=fs*1.25,bh=lines.length*lh+fs*0.5;
+        const y0=stl.top?H*0.03:H-bh-H*0.03;
+        if(stl.bg!=='transparent'){g.fillStyle=stl.bg;g.fillRect(W*0.04,y0,W*0.92,bh)}
+        g.fillStyle=stl.color;
+        lines.forEach((ln,i)=>{const y=y0+fs*0.35+(i+1)*lh-fs*0.25;
+          if(stl.outline){g.lineWidth=Math.max(3,fs/7);g.strokeStyle='#000';g.strokeText(ln,W/2,y)}
+          g.fillText(ln,W/2,y)});
+      }
+    };
+    draw();
+    rec.start(500);
+    const t0=actx.currentTime+0.2;
+    voiceClips.forEach(c=>{
+      const buf=actx.createBuffer(1,c.audio.length,c.sr);
+      buf.copyToChannel(c.audio,0);
+      const src=actx.createBufferSource();src.buffer=buf;
+      const slot=Math.max(0.6,c.end-c.start);
+      src.playbackRate.value=Math.min(1.18,Math.max(0.92,buf.duration/slot));
+      src.connect(dest);
+      src.start(t0+c.start);
+    });
+    vid.muted=(audioMode==='voice');
+    vid.volume=1;
+    await vid.play();
+    status('Записвам Export: 0 / '+Math.round(vid.duration)+' сек. Не затваряй таба...');
+    const iv=setInterval(()=>{
+      draw();
+      if(Math.floor(vid.currentTime)!==window.__expSec){
+        window.__expSec=Math.floor(vid.currentTime);
+        status('Записвам Export: '+Math.floor(vid.currentTime)+' / '+Math.round(vid.duration)+' сек. Не затваряй таба...');
+      }
+      if(vid.ended||vid.currentTime>=vid.duration-0.05){
+        clearInterval(iv);
+        setTimeout(()=>{try{rec.stop()}catch(e){}},400);
+      }
+    },33);
+    await stopped;
+    vid.muted=false;
+    const type=mime.includes('mp4')?'video/mp4':'video/webm';
+    const blob=new Blob(chunks,{type});
+    if(!blob.size)throw new Error('записът е празен (0 байта)');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='video-subtitles-voice.'+(type==='video/mp4'?'mp4':'webm');
+    a.textContent='⬇ Свали готовия Export ('+(blob.size/1048576).toFixed(1)+' MB)';
+    a.style.cssText='color:#2dd4bf;font-weight:700;font-size:16px';
+    const st=$('status');st.textContent='Готово! Ако свалянето не тръгна само, кликни тук: ';
+    st.appendChild(a);
+    a.click();
+    actx.close();
+  }catch(e){
+    console.error(e);
+    status('ГРЕШКА при Export (копирай ми този текст): '+(e.message||e));
+    vid.muted=false;
+  }
+  $('exportBtn').disabled=false;
+};
+
+// --- Лесен режим / цял редактор ---
+function setMode(simple){
+  document.body.classList.toggle('simple',simple);
+  $('modeBtn').textContent=simple?'🔧 Целия редактор':'✨ Лесен режим';
+  try{localStorage.setItem('editorMode',simple?'simple':'full')}catch(e){}
+  render();
+}
+$('modeBtn').onclick=()=>setMode(!document.body.classList.contains('simple'));
+let savedMode=null;try{savedMode=localStorage.getItem('editorMode')}catch(e){}
+setMode(savedMode!=='full');
+const dz=$('dropZone');
+dz.onclick=()=>$('fileIn').click();
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(!f)return;
+  const dt=new DataTransfer();dt.items.add(f);$('fileIn').files=dt.files;
+  $('fileIn').dispatchEvent(new Event('change'));
+});
+const origFileChange=$('fileIn').onchange;
+$('fileIn').onchange=e=>{origFileChange(e);
+  if(file)$('simpleFile').textContent='Избран: '+file.name;};
+$('simpleGo').onclick=async()=>{
+  if(!file){status('Първо пусни или избери видео горе.');dz.scrollIntoView({behavior:'smooth'});return}
+  const dir=$('simpleDir').value;
+  $('lang').value=dir==='en-bg'?'english':'bulgarian';
+  if(dir!=='bg-only')$('trLang').value=dir==='en-bg'?'bg':'en';
+  $('simpleGo').disabled=true;$('simpleResults').style.display='none';
+  try{
+    status('Стъпка 1 от '+(dir==='bg-only'?'1':'2')+': слушам речта и пиша субтитрите. Първия път моделът се сваля и е по-бавно...');
+    await $('asrBtn').onclick();
+    if(!subs.length){status('Не чух реч в клипа. Провери дали има звук и опитай пак, или отвори целия редактор.');return}
+    if(dir!=='bg-only'){
+      status('Стъпка 2 от 2: превеждам субтитрите...');
+      await $('trBtn').onclick();
+      $('voiceTrack').value='s2';$('showTrack').value='both';
+    }else{
+      $('voiceTrack').value='s1';$('showTrack').value='s1';
+    }
+    render();tick();
+    $('simpleResults').style.display='flex';
+    status('Готово! Субтитрите са под видеото. Пусни го с новия глас или свали готовото видео. Ако някой ред е сбъркан, отвори „Целия редактор“ и го поправи.');
+  }finally{$('simpleGo').disabled=false}
+};
+$('simplePlay').onclick=()=>{vid.currentTime=0;vid.play();
+  if(!$('speakBtn').textContent.includes('Спри'))$('speakBtn').click();};
+$('simpleExport').onclick=()=>$('exportBtn').click();
+$('simpleMp3').onclick=()=>$('mp3Btn').click();
+$('simpleSrt').onclick=()=>downloadSub($('simpleDir').value==='bg-only'?1:2);
+</script></body></html>
